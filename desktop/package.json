@@ -1,0 +1,41 @@
+{
+  "name": "md-fileviewer-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "check": "tsc -p .",
+    "build": "npm run check && node build.mjs",
+    "start": "npm run build && electron app",
+    "dist": "npm run build && electron-builder --win --publish never"
+  },
+  "build": {
+    "appId": "com.ffrody.mdfileviewer",
+    "productName": "MD FileViewer",
+    "directories": {
+      "app": "app",
+      "output": "release",
+      "buildResources": "../media"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "../media/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "MD-FileViewer-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "MD-FileViewer-Portable-${version}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}

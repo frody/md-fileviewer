@@ -1,6 +1,6 @@
 {
-  "name": "markdown-fileviewer",
-  "displayName": "MD FileViewer",
+  "name": "md-fileviewer-ext",
+  "displayName": "MD FileViewer Ext",
   "description": "%description%",
   "version": "1.0.0",
   "publisher": "ffrody",

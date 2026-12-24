@@ -59,6 +59,21 @@ Select a diagram or an image to open the magnified view.
 | Double-click, `0` | Fit to the window |
 | `Esc` | Close |
 
+## Desktop Application
+
+MD FileViewer is also available as a stand-alone application for Windows. It provides the same viewer and does not require Visual Studio Code.
+
+| Download | Description |
+|---|---|
+| [MD-FileViewer-Setup-1.0.0.exe](https://github.com/frody/md-fileviewer/releases/download/v1.0.0/MD-FileViewer-Setup-1.0.0.exe) | Installer |
+| [MD-FileViewer-Portable-1.0.0.exe](https://github.com/frody/md-fileviewer/releases/download/v1.0.0/MD-FileViewer-Portable-1.0.0.exe) | Portable version, which requires no installation |
+
+A 64-bit edition of Windows 10 or later is required. All versions are listed on the [Releases](https://github.com/frody/md-fileviewer/releases) page.
+
+Open a file or a folder from the **File** menu, or drag it onto the window. The theme and the language are selected from the **View** menu. The most recent document is restored when the application is started again.
+
+The application is not digitally signed. Windows may therefore display a warning when it is first started; select **More info** and then **Run anyway** to continue.
+
 ## Settings
 
 | Setting | Default | Description |
@@ -84,6 +99,14 @@ npm run package
 ```
 
 Press `F5` in Visual Studio Code to start the extension in a development window. The integration test requires an installed copy of Visual Studio Code; its location may be specified in the `VSCODE_EXE` environment variable.
+
+The desktop application is located in the `desktop` folder. The following commands create the Windows executables in `desktop/release`, after the dependencies of the main project have been installed.
+
+```sh
+cd desktop
+npm install
+npm run dist
+```
 
 ## Licence
 
