@@ -13,7 +13,7 @@ const names = nodes => nodes.map(n => n.name);
 const tabs = () => vscode.window.tabGroups.all.flatMap(g => g.tabs);
 
 exports.run = async () => {
-  const extension = vscode.extensions.all.find(e => e.packageJSON.name === 'md-fileviewer');
+  const extension = vscode.extensions.all.find(e => e.packageJSON.name === 'markdown-fileviewer');
   const { tree, outline, preview } = await extension.activate();
 
   const roots = await tree.getChildren();
