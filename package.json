@@ -1,0 +1,307 @@
+{
+  "name": "md-fileviewer",
+  "displayName": "MD FileViewer",
+  "description": "%description%",
+  "version": "1.0.0",
+  "publisher": "ffrody",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/frody/md-fileviewer.git"
+  },
+  "homepage": "https://github.com/frody/md-fileviewer#readme",
+  "bugs": {
+    "url": "https://github.com/frody/md-fileviewer/issues"
+  },
+  "engines": {
+    "vscode": "^1.82.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "markdown",
+    "preview",
+    "reader",
+    "outline",
+    "mermaid"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onWebviewPanel:mdFileViewer.preview"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "mdFileViewer",
+          "title": "MD FileViewer",
+          "icon": "media/activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "mdFileViewer": [
+        {
+          "id": "mdFileViewer.files",
+          "name": "%view.files%"
+        },
+        {
+          "id": "mdFileViewer.outline",
+          "name": "%view.outline%"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "mdFileViewer.files",
+        "contents": "%welcome.files%"
+      },
+      {
+        "view": "mdFileViewer.files",
+        "contents": "[%welcome.choose%](command:mdFileViewer.chooseFolder)"
+      },
+      {
+        "view": "mdFileViewer.outline",
+        "contents": "%welcome.outline%"
+      }
+    ],
+    "commands": [
+      {
+        "command": "mdFileViewer.openPreview",
+        "title": "%cmd.openPreview%",
+        "category": "MD FileViewer",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "mdFileViewer.selectTheme",
+        "title": "%cmd.selectTheme%",
+        "category": "MD FileViewer",
+        "icon": "$(symbol-color)"
+      },
+      {
+        "command": "mdFileViewer.selectLanguage",
+        "title": "%cmd.selectLanguage%",
+        "category": "MD FileViewer",
+        "icon": "$(globe)"
+      },
+      {
+        "command": "mdFileViewer.editSource",
+        "title": "%cmd.editSource%",
+        "category": "MD FileViewer",
+        "icon": "$(edit)"
+      },
+      {
+        "command": "mdFileViewer.chooseFolder",
+        "title": "%cmd.chooseFolder%",
+        "category": "MD FileViewer",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "mdFileViewer.useWorkspace",
+        "title": "%cmd.useWorkspace%",
+        "category": "MD FileViewer",
+        "icon": "$(root-folder)"
+      },
+      {
+        "command": "mdFileViewer.refresh",
+        "title": "%cmd.refresh%",
+        "category": "MD FileViewer",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "mdFileViewer.showFolder",
+        "title": "%cmd.showFolder%",
+        "category": "MD FileViewer"
+      },
+      {
+        "command": "mdFileViewer.revealInOS",
+        "title": "%cmd.revealInOS%",
+        "category": "MD FileViewer"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "mdFileViewer.showFolder",
+          "when": "false"
+        },
+        {
+          "command": "mdFileViewer.revealInOS",
+          "when": "false"
+        },
+        {
+          "command": "mdFileViewer.openPreview",
+          "when": "editorLangId == markdown"
+        },
+        {
+          "command": "mdFileViewer.editSource",
+          "when": "activeWebviewPanelId == mdFileViewer.preview"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "mdFileViewer.openPreview",
+          "when": "resourceLangId == markdown",
+          "group": "navigation"
+        },
+        {
+          "command": "mdFileViewer.editSource",
+          "when": "activeWebviewPanelId == mdFileViewer.preview",
+          "group": "navigation@1"
+        },
+        {
+          "command": "mdFileViewer.selectTheme",
+          "when": "activeWebviewPanelId == mdFileViewer.preview",
+          "group": "navigation@2"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "mdFileViewer.chooseFolder",
+          "when": "view == mdFileViewer.files",
+          "group": "navigation@1"
+        },
+        {
+          "command": "mdFileViewer.useWorkspace",
+          "when": "view == mdFileViewer.files && mdFileViewer.customFolder",
+          "group": "navigation@2"
+        },
+        {
+          "command": "mdFileViewer.selectTheme",
+          "when": "view == mdFileViewer.files",
+          "group": "navigation@3"
+        },
+        {
+          "command": "mdFileViewer.refresh",
+          "when": "view == mdFileViewer.files",
+          "group": "navigation@4"
+        },
+        {
+          "command": "mdFileViewer.selectLanguage",
+          "when": "view == mdFileViewer.files",
+          "group": "5_settings"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "mdFileViewer.editSource",
+          "when": "view == mdFileViewer.files && viewItem == file",
+          "group": "inline"
+        },
+        {
+          "command": "mdFileViewer.revealInOS",
+          "when": "view == mdFileViewer.files",
+          "group": "2_os"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "mdFileViewer.showFolder",
+          "when": "explorerResourceIsFolder",
+          "group": "navigation@90"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "MD FileViewer",
+      "properties": {
+        "mdFileViewer.theme": {
+          "type": "string",
+          "default": "clean",
+          "enum": [
+            "auto",
+            "clean",
+            "paper",
+            "newsprint",
+            "solarized-light",
+            "mint",
+            "midnight",
+            "nord",
+            "dracula",
+            "forest",
+            "terminal"
+          ],
+          "description": "%cfg.theme%"
+        },
+        "mdFileViewer.language": {
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "zh-cn",
+            "en",
+            "fr",
+            "ja",
+            "ko",
+            "pt-br",
+            "ru",
+            "es"
+          ],
+          "enumItemLabels": [
+            "Auto",
+            "Chinese (Simplified)",
+            "English",
+            "French",
+            "Japanese",
+            "Korean",
+            "Portuguese (Brazil)",
+            "Russian",
+            "Spanish"
+          ],
+          "description": "%cfg.language%"
+        },
+        "mdFileViewer.fontSize": {
+          "type": "number",
+          "default": 15,
+          "minimum": 10,
+          "maximum": 32,
+          "description": "%cfg.fontSize%"
+        },
+        "mdFileViewer.contentWidth": {
+          "type": "number",
+          "default": 720,
+          "minimum": 400,
+          "maximum": 3000,
+          "description": "%cfg.contentWidth%"
+        },
+        "mdFileViewer.scrollSync": {
+          "type": "boolean",
+          "default": true,
+          "description": "%cfg.scrollSync%"
+        },
+        "mdFileViewer.exclude": {
+          "type": "string",
+          "default": "**/{node_modules,.git,vendor}/**",
+          "description": "%cfg.exclude%"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run check && npm run build",
+    "check": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "test": "npm run check && npm run build && node test/render.test.cjs && node test/run.cjs",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@fontsource-variable/noto-serif-kr": "^5.3.2",
+    "@types/node": "^22.20.8",
+    "@types/vscode": "^1.82.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "highlight.js": "^11.13.0",
+    "markdown-it": "^15.2.1",
+    "mermaid": "^13.0.0",
+    "pretendard": "^1.3.9",
+    "typescript": "^5.9.3"
+  },
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#16324f",
+    "theme": "dark"
+  }
+}
