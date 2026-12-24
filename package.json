@@ -2,7 +2,7 @@
   "name": "md-fileviewer-ext",
   "displayName": "MD FileViewer Ext",
   "description": "%description%",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publisher": "ffrody",
   "license": "MIT",
   "repository": {
@@ -75,6 +75,17 @@
         "icon": "$(open-preview)"
       },
       {
+        "command": "mdFileViewer.find",
+        "title": "%ui.find%",
+        "category": "MD FileViewer",
+        "icon": "$(search)"
+      },
+      {
+        "command": "mdFileViewer.searchFiles",
+        "title": "%ui.searchFiles%",
+        "category": "MD FileViewer"
+      },
+      {
         "command": "mdFileViewer.selectTheme",
         "title": "%cmd.selectTheme%",
         "category": "MD FileViewer",
@@ -121,6 +132,20 @@
         "category": "MD FileViewer"
       }
     ],
+    "keybindings": [
+      {
+        "command": "mdFileViewer.find",
+        "key": "ctrl+f",
+        "mac": "cmd+f",
+        "when": "activeWebviewPanelId == mdFileViewer.preview && !sideBarFocus && !panelFocus && !auxiliaryBarFocus"
+      },
+      {
+        "command": "mdFileViewer.searchFiles",
+        "key": "ctrl+shift+f",
+        "mac": "cmd+shift+f",
+        "when": "activeWebviewPanelId == mdFileViewer.preview && !sideBarFocus && !panelFocus && !auxiliaryBarFocus"
+      }
+    ],
     "menus": {
       "commandPalette": [
         {
@@ -137,6 +162,14 @@
         },
         {
           "command": "mdFileViewer.editSource",
+          "when": "activeWebviewPanelId == mdFileViewer.preview"
+        },
+        {
+          "command": "mdFileViewer.find",
+          "when": "activeWebviewPanelId == mdFileViewer.preview"
+        },
+        {
+          "command": "mdFileViewer.searchFiles",
           "when": "activeWebviewPanelId == mdFileViewer.preview"
         }
       ],

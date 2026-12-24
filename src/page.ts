@@ -9,13 +9,23 @@ export const BODY = `
     <button id="workspace" type="button" data-command="useWorkspace" hidden>${icon('M6.5 3.5 2.5 7.5l4 4M2.5 7.5h7a4 4 0 0 1 4 4v1')}</button>
     <button id="choose" type="button" data-command="chooseFolder">${icon('M1.8 12.5v-9h4l1.5 1.8h6.9v7.2z')}</button>
   </div>
+  <div id="search"><input type="search" spellcheck="false" autocomplete="off"><output></output></div>
   <div id="files" class="nav-list"></div>
   <div id="split"></div>
   <div class="nav-head"><span id="outline-title"></span></div>
   <div id="outline" class="nav-list"></div>
   <div id="grip"></div>
 </nav>
+<div id="tools">
+<button id="find-open" type="button">${icon('M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9M10.3 10.3l3.2 3.2')}</button>
 <label id="size"><span class="small" aria-hidden="true">A</span><input type="range" min="10" max="32" step="1"><span class="large" aria-hidden="true">A</span><output></output></label>
+</div>
+<div id="find" role="search" hidden>
+  <input type="text" spellcheck="false" autocomplete="off"><output aria-live="polite"></output>
+  <button type="button" data-find="previous">${icon('M3.5 10 8 5.5l4.5 4.5')}</button>
+  <button type="button" data-find="next">${icon('M3.5 6 8 10.5 12.5 6')}</button>
+  <button type="button" data-find="close">${icon('M4 4l8 8M12 4l-8 8')}</button>
+</div>
 <main id="content"></main>
 <dialog id="zoom">
   <div id="zoom-stage"></div>

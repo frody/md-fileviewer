@@ -81,9 +81,30 @@ const rawHtml = (html: string, env: Env) =>
 md.renderer.rules.html_block = (tokens, idx, _o, env) => rawHtml(tokens[idx].content, env as Env);
 md.renderer.rules.html_inline = (tokens, idx, _o, env) => rawHtml(tokens[idx].content, env as Env);
 
+// blank front matter, keep line numbers
+const body = (source: string) =>
+  source.replace(/^\uFEFF/, '').replace(/^---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?=\r?\n|$)/, m => m.replace(/[^\n]/g, ''));
+
 export function render(source: string, resolveImage: (src: string) => string = s => s): { html: string; headings: Heading[] } {
   const env: Env = { resolveImage, headings: [] };
-  // blank front matter, keep line numbers
-  const text = source.replace(/^\uFEFF/, '').replace(/^---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*(?=\r?\n|$)/, m => m.replace(/[^\n]/g, ''));
-  return { html: md.render(text, env), headings: env.headings };
+  return { html: md.render(body(source), env), headings: env.headings };
+}
+
+// visible text, with the data-line of its element
+export function textBlocks(source: string): { line: number; text: string }[] {
+  const blocks: { line: number; text: string }[] = [];
+  let line = 0;
+  for (const token of md.parse(body(source), { resolveImage: (s: string) => s, headings: [] } satisfies Env)) {
+    if (token.map && token.nesting >= 0) line = token.map[0];
+    let text = '';
+    if (token.type === 'inline') {
+      for (const t of token.children ?? []) text += t.type === 'text' || t.type === 'code_inline' ? t.content : /break$/.test(t.type) ? '\n' : '';
+    } else if (token.type === 'fence' || token.type === 'code_block') {
+      text = token.content;
+    } else if (token.type === 'html_block') {
+      text = md.utils.unescapeAll(token.content.replace(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1>|<[^>]*>/gi, ''));
+    }
+    if (text.trim()) blocks.push({ line, text });
+  }
+  return blocks;
 }

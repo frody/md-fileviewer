@@ -34,5 +34,10 @@
   "ui.zoomIn": "확대",
   "ui.zoomOut": "축소",
   "ui.zoomFit": "화면에 맞춤",
-  "ui.close": "닫기"
+  "ui.close": "닫기",
+  "ui.find": "본문에서 찾기",
+  "ui.searchFiles": "모든 파일에서 찾기",
+  "ui.noResults": "찾은 내용이 없습니다",
+  "ui.previous": "이전",
+  "ui.next": "다음"
 }

@@ -1,4 +1,5 @@
-import { Nav } from './nav';
+import { Find } from './find';
+import { Nav, type FoundHit } from './nav';
 import { ENLARGE_ICON } from './page';
 import { Zoom } from './zoom';
 
@@ -7,7 +8,7 @@ interface Mermaid {
   render(id: string, source: string): Promise<{ svg: string }>;
 }
 declare function acquireVsCodeApi(): { postMessage(m: unknown): void; getState(): State | undefined; setState(s: State): void };
-interface State { uri: string; scroll: number; expanded: string[] }
+interface State { uri: string; scroll: number; expanded: string[]; search?: string }
 
 const vscode = acquireVsCodeApi();
 const content = document.getElementById('content')!;
@@ -22,10 +23,24 @@ let mermaid: Promise<Mermaid> | undefined;
 let renderRun = 0;
 
 const zoom = new Zoom();
-const nav = new Nav(new Set(vscode.getState()?.expanded), m => vscode.postMessage(m), scrollToSlug, keepPlace, () => saveState());
+const find = new Find(content);
+let pendingHit: FoundHit | undefined;
+const nav = new Nav(new Set(vscode.getState()?.expanded), vscode.getState()?.search ?? '', m => vscode.postMessage(m), scrollToSlug, keepPlace, () => saveState(), openHit);
 
 function saveState(scroll = window.scrollY): void {
-  vscode.setState({ uri: currentUri, scroll, expanded: [...nav.expanded] });
+  vscode.setState({ uri: currentUri, scroll, expanded: [...nav.expanded], search: nav.query });
+}
+
+function openHit(hit: FoundHit | undefined): void {
+  pendingHit = hit;
+  if (!hit) find.close();
+  else if (hit.uri === currentUri) showHit();
+  else vscode.postMessage({ type: 'open', uri: hit.uri });
+}
+
+function showHit(): void {
+  if (pendingHit && !find.goTo(pendingHit.query, pendingHit.line, pendingHit.nth)) scrollToLine(pendingHit.line);
+  pendingHit = undefined;
 }
 
 window.addEventListener('message', ({ data }) => {
@@ -34,6 +49,7 @@ window.addEventListener('message', ({ data }) => {
       content.dataset.error = data.labels.error;
       content.dataset.enlarge = data.labels.enlarge;
       nav.setLabels(data.labels);
+      find.setLabels(data.labels);
       zoom.setLabels(data.labels);
       const themeChanged = document.documentElement.dataset.theme !== data.theme;
       document.documentElement.dataset.theme = data.theme;
@@ -41,7 +57,7 @@ window.addEventListener('message', ({ data }) => {
       sizeBar.title = data.labels.fontSize;
       if (!sizing) setFontSize(data.fontSize);
       document.documentElement.style.setProperty('--width', `${data.width}px`);
-      if (themeChanged) void drawDiagrams();
+      if (themeChanged) void drawDiagrams().then(() => find.refresh());
       break;
     }
     case 'content': {
@@ -54,8 +70,16 @@ window.addEventListener('message', ({ data }) => {
       programmaticScroll(top);
       nav.setCurrent(currentUri, data.headings);
       saveState(top);
+      find.refresh();
+      const hit = pendingHit?.uri === currentUri ? pendingHit : undefined;
+      if (hit) showHit();
       void drawDiagrams().then(() => {
-        if (!sameFile && top) programmaticScroll(top);
+        find.refresh();
+        // diagrams move the text
+        if (hit && currentUri === hit.uri && !pendingHit) {
+          pendingHit = hit;
+          showHit();
+        } else if (!sameFile && top) programmaticScroll(top);
         vscode.postMessage({ type: 'rendered' });
       });
       break;
@@ -63,12 +87,34 @@ window.addEventListener('message', ({ data }) => {
     case 'tree':
       nav.setFiles(data.files, data.customFolder, data.nav);
       break;
+    case 'results':
+      nav.setResults(data.query, data.files, data.more);
+      break;
+    case 'find':
+      openFind();
+      break;
+    case 'searchFiles':
+      nav.focusSearch();
+      break;
     case 'scrollToSlug':
       scrollToSlug(data.slug);
       break;
     case 'scrollToLine':
       scrollToLine(data.line);
   }
+});
+
+const zoomed = () => (document.getElementById('zoom') as HTMLDialogElement).open;
+function openFind(): void {
+  if (!zoomed()) find.open();
+}
+
+window.addEventListener('keydown', e => {
+  if (zoomed() || e.altKey) return;
+  if ((e.ctrlKey || e.metaKey) && e.code === 'KeyF') e.shiftKey ? nav.focusSearch() : find.open();
+  else if (e.key === 'F3' && find.isOpen) find.step(e.shiftKey ? -1 : 1);
+  else return;
+  e.preventDefault();
 });
 
 // keep reading position

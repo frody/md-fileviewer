@@ -34,5 +34,10 @@
   "ui.zoomIn": "放大",
   "ui.zoomOut": "缩小",
   "ui.zoomFit": "适应窗口",
-  "ui.close": "关闭"
+  "ui.close": "关闭",
+  "ui.find": "在文档中查找",
+  "ui.searchFiles": "搜索所有文件",
+  "ui.noResults": "无结果",
+  "ui.previous": "上一个",
+  "ui.next": "下一个"
 }

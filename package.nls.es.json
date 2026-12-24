@@ -34,5 +34,10 @@
   "ui.zoomIn": "Acercar",
   "ui.zoomOut": "Alejar",
   "ui.zoomFit": "Ajustar a la ventana",
-  "ui.close": "Cerrar"
+  "ui.close": "Cerrar",
+  "ui.find": "Buscar en el documento",
+  "ui.searchFiles": "Buscar en todos los archivos",
+  "ui.noResults": "Sin resultados",
+  "ui.previous": "Anterior",
+  "ui.next": "Siguiente"
 }

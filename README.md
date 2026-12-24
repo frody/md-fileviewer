@@ -7,6 +7,7 @@ MD FileViewer is a Markdown reader for Visual Studio Code. It presents the docum
 ## Features
 
 - **Integrated navigation.** The file tree and the document outline are displayed within the viewer. Another document may be selected without leaving the page.
+- **Search.** Text may be found in the current document or in all files of the tree. A search result opens the document at the corresponding passage.
 - **Folder selection.** The tree lists the Markdown files of the workspace, or those of any other folder on the computer.
 - **Reading typography.** Font, line length, spacing and tables are arranged in the manner of a printed book. The Pretendard and Noto Serif KR typefaces are included.
 - **Ten themes.** Five light and five dark themes are provided. Each theme is previewed as the selection moves through the list.
@@ -46,6 +47,18 @@ The following keys apply after a file or a heading has been selected in the side
 | `Left`, `Right` | Collapse or expand a folder |
 | `Home`, `End` | Move to the first or the last item |
 
+### Search
+
+Select the magnifier button to search the current document, or use the field above the file tree to search all files. Letter case is ignored.
+
+| Key | Action |
+|---|---|
+| `Ctrl+F` | Search the current document |
+| `Ctrl+Shift+F` | Search all files |
+| `Enter`, `F3` | Move to the next match |
+| `Shift+Enter`, `Shift+F3` | Move to the previous match |
+| `Esc` | Close the search |
+
 ### Magnified View
 
 Select a diagram or an image to open the magnified view.
@@ -65,8 +78,8 @@ MD FileViewer is also available as a stand-alone application for Windows. It pro
 
 | Download | Description |
 |---|---|
-| [MD-FileViewer-Setup-1.0.0.exe](https://github.com/frody/md-fileviewer/releases/download/v1.0.0/MD-FileViewer-Setup-1.0.0.exe) | Installer |
-| [MD-FileViewer-Portable-1.0.0.exe](https://github.com/frody/md-fileviewer/releases/download/v1.0.0/MD-FileViewer-Portable-1.0.0.exe) | Portable version, which requires no installation |
+| [MD-FileViewer-Setup-1.0.1.exe](https://github.com/frody/md-fileviewer/releases/download/v1.0.1/MD-FileViewer-Setup-1.0.1.exe) | Installer |
+| [MD-FileViewer-Portable-1.0.1.exe](https://github.com/frody/md-fileviewer/releases/download/v1.0.1/MD-FileViewer-Portable-1.0.1.exe) | Portable version, which requires no installation |
 
 A 64-bit edition of Windows 10 or later is required. All versions are listed on the [Releases](https://github.com/frody/md-fileviewer/releases) page.
 

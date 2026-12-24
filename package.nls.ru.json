@@ -34,5 +34,10 @@
   "ui.zoomIn": "Увеличить",
   "ui.zoomOut": "Уменьшить",
   "ui.zoomFit": "По размеру окна",
-  "ui.close": "Закрыть"
+  "ui.close": "Закрыть",
+  "ui.find": "Найти в документе",
+  "ui.searchFiles": "Искать во всех файлах",
+  "ui.noResults": "Ничего не найдено",
+  "ui.previous": "Назад",
+  "ui.next": "Далее"
 }

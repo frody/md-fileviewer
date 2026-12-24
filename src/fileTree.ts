@@ -60,6 +60,11 @@ export class FileTree implements vscode.TreeDataProvider<FileNode>, vscode.Dispo
     this.timer = setTimeout(() => this.refresh(), 300);
   }
 
+  async list(): Promise<vscode.Uri[]> {
+    await this.load();
+    return [...this.files.values()].map(f => f.uri);
+  }
+
   async find(uri: vscode.Uri): Promise<FileNode | undefined> {
     await this.load();
     return this.files.get(uri.toString());

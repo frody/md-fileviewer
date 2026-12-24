@@ -67,6 +67,8 @@ export function activate(context: vscode.ExtensionContext) {
       if (uri) await vscode.window.showTextDocument(uri, { viewColumn: fromTree ? vscode.ViewColumn.Active : vscode.ViewColumn.Beside });
     }),
     command('mdFileViewer.goToHeading', (slug: string) => preview.goToHeading(slug)),
+    command('mdFileViewer.find', () => preview.showSearch('find')),
+    command('mdFileViewer.searchFiles', () => preview.showSearch('searchFiles')),
     command('mdFileViewer.selectTheme', () => selectTheme(preview)),
     command('mdFileViewer.selectLanguage', selectLanguage),
     command('mdFileViewer.refresh', () => tree.refresh()),

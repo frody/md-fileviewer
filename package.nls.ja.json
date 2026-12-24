@@ -34,5 +34,10 @@
   "ui.zoomIn": "拡大",
   "ui.zoomOut": "縮小",
   "ui.zoomFit": "ウィンドウに合わせる",
-  "ui.close": "閉じる"
+  "ui.close": "閉じる",
+  "ui.find": "文書内を検索",
+  "ui.searchFiles": "すべてのファイルを検索",
+  "ui.noResults": "見つかりませんでした",
+  "ui.previous": "前へ",
+  "ui.next": "次へ"
 }

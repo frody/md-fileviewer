@@ -5,6 +5,7 @@ import { t } from './i18n';
 import { render, type Heading } from './markdown';
 import type { FileItem, HeadingItem, NavState } from './nav';
 import { BODY } from './page';
+import { searchFiles } from './search';
 import { resolveTheme } from './themes';
 
 export const VIEW_TYPE = 'mdFileViewer.preview';
@@ -18,6 +19,7 @@ type FromWebview =
   | { type: 'scrolled'; line: number }
   | { type: 'fontSize'; value: number }
   | { type: 'open'; uri: string }
+  | { type: 'search'; query: string }
   | { type: 'nav'; state: NavState }
   | { type: 'command'; command: string };
 
@@ -26,6 +28,7 @@ export class Preview implements vscode.Disposable {
   private uri?: vscode.Uri;
   private ready = false;
   private request = 0;
+  private searchRequest = 0;
   private rootsKey = '';
   private fragment?: string;
   private fileWatcher?: vscode.Disposable;
@@ -89,6 +92,11 @@ export class Preview implements vscode.Disposable {
     this.sendFragment();
   }
 
+  showSearch(type: 'find' | 'searchFiles'): void {
+    this.panel?.reveal(undefined, false);
+    this.post({ type });
+  }
+
   // not saved
   tryTheme(id: string | undefined): void {
     this.themeOverride = id;
@@ -147,8 +155,7 @@ export class Preview implements vscode.Disposable {
     if (!uri || !panel) return;
     let source: string;
     try {
-      const open = vscode.workspace.textDocuments.find(d => d.uri.toString() === uri.toString());
-      source = open ? open.getText() : new TextDecoder().decode(await vscode.workspace.fs.readFile(uri));
+      source = await readSource(uri);
     } catch {
       return; // keep last content
     }
@@ -179,6 +186,13 @@ export class Preview implements vscode.Disposable {
     });
   }
 
+  private async search(query: string): Promise<void> {
+    const request = ++this.searchRequest;
+    const uris = (await this.tree.list()).map(String);
+    const result = await searchFiles(uris, query, uri => readSource(vscode.Uri.parse(uri)), () => request !== this.searchRequest);
+    if (result) this.post({ type: 'results', query, ...result });
+  }
+
   private sendStyle(): void {
     const cfg = vscode.workspace.getConfiguration('mdFileViewer');
     const { Dark, HighContrast } = vscode.ColorThemeKind;
@@ -190,6 +204,8 @@ export class Preview implements vscode.Disposable {
       labels: {
         fontSize: t('ui.fontSize'), error: t('ui.diagramError'), files: t('view.files'), outline: t('view.outline'), noFiles: t('welcome.files'),
         toggleTree: t('ui.toggleTree'), chooseFolder: t('welcome.choose'), useWorkspace: t('cmd.useWorkspace'),
+        find: t('ui.find'), searchFiles: t('ui.searchFiles'), noResults: t('ui.noResults'),
+        'find-previous': t('ui.previous'), 'find-next': t('ui.next'), 'find-close': t('ui.close'),
         enlarge: t('ui.enlarge'), 'zoom-in': t('ui.zoomIn'), 'zoom-out': t('ui.zoomOut'), 'zoom-fit': t('ui.zoomFit'), 'zoom-close': t('ui.close'),
       },
       width: cfg.get('contentWidth', 720),
@@ -213,6 +229,9 @@ export class Preview implements vscode.Disposable {
       }
       case 'open':
         void this.open(vscode.Uri.parse(message.uri));
+        break;
+      case 'search':
+        void this.search(message.query);
         break;
       case 'nav':
         void this.state.update(NAV_KEY, message.state);
@@ -301,6 +320,12 @@ ${BODY}
     clearTimeout(this.timer);
     [...this.subscriptions, this.changed, this.scrolled, this.displayed].forEach(d => d.dispose());
   }
+}
+
+// unsaved text first
+async function readSource(uri: vscode.Uri): Promise<string> {
+  const open = vscode.workspace.textDocuments.find(d => d.uri.toString() === uri.toString());
+  return open ? open.getText() : new TextDecoder().decode(await vscode.workspace.fs.readFile(uri));
 }
 
 function decode(text: string): string {

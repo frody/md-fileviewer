@@ -34,6 +34,19 @@ exports.run = async () => {
   assert.equal(tabs().length, 1, 'the preview tab is reused');
   assert.equal(tabs()[0].label, 'install.md');
 
+  const sent = [];
+  const post = preview.post.bind(preview);
+  preview.post = m => { sent.push(m); post(m); };
+  const word = fs.readFileSync(path.join(fixture, 'guide/install.md'), 'utf8').match(/^# (\S+)/m)[1];
+  preview.receive({ type: 'search', query: word });
+  for (let i = 0; i < 40 && !sent.some(m => m.type === 'results'); i++) await wait(100);
+  const result = sent.find(m => m.type === 'results');
+  assert.ok(result.files.some(f => f.uri.endsWith('install.md') && f.hits[0].match === word), 'all files are searched');
+  assert.ok(!result.files.some(f => f.uri.includes('node_modules')));
+  await vscode.commands.executeCommand('mdFileViewer.find');
+  assert.ok(sent.some(m => m.type === 'find'));
+  delete preview.post;
+
   const added = path.join(fixture, 'zz-added.md');
   try {
     fs.writeFileSync(added, '# One\n');

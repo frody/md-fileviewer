@@ -14,7 +14,7 @@ const common = { bundle: true, minify: true, logLevel: 'info' };
 const builds = [
   { ...common, entryPoints: ['src/extension.ts'], outfile: 'dist/extension.js', platform: 'node', target: 'node18', format: 'cjs', external: ['vscode'] },
   { ...common, entryPoints: ['src/webview.ts'], outfile: 'dist/webview.js', platform: 'browser', target: 'es2022', format: 'iife' },
-  { ...common, entryPoints: ['src/markdown.ts', 'src/page.ts'], outdir: '.test-data', outExtension: { '.js': '.cjs' }, platform: 'node', target: 'node18', format: 'cjs', logLevel: 'error' },
+  { ...common, entryPoints: ['src/markdown.ts', 'src/page.ts', 'src/search.ts', 'src/query.ts'], outdir: '.test-data', outExtension: { '.js': '.cjs' }, platform: 'node', target: 'node18', format: 'cjs', logLevel: 'error' },
 ];
 if (process.argv.includes('--watch')) for (const b of builds) await (await esbuild.context(b)).watch();
 else await Promise.all(builds.map(b => esbuild.build(b)));

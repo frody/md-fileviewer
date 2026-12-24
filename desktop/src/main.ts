@@ -6,8 +6,9 @@ import { pathToFileURL } from 'node:url';
 import { render, type Heading } from '../../src/markdown';
 import type { FileItem, HeadingItem } from '../../src/nav';
 import { BODY } from '../../src/page';
+import { searchFiles } from '../../src/search';
 import { resolveTheme, THEMES } from '../../src/themes';
-import { isInside, isMarkdown, listFiles } from './files';
+import { flatten, isInside, isMarkdown, listFiles } from './files';
 import { loadSettings, saveSettings, type Settings } from './settings';
 import { LANGUAGES, translate, type Key } from './strings';
 
@@ -17,6 +18,7 @@ const IMAGES = new Set(['.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp', '.svg'
 let window: BrowserWindow | undefined;
 let settings: Settings;
 let ready = false;
+let searchRequest = 0;
 let fragment: string | undefined;
 let folderWatcher: FSWatcher | undefined;
 let fileWatcher: FSWatcher | undefined;
@@ -78,6 +80,8 @@ function sendStyle(): void {
     labels: {
       fontSize: t('ui.fontSize'), error: t('ui.diagramError'), files: t('view.files'), outline: t('view.outline'), noFiles: t('welcome.files'),
       toggleTree: t('ui.toggleTree'), chooseFolder: t('welcome.choose'), useWorkspace: '',
+      find: t('ui.find'), searchFiles: t('ui.searchFiles'), noResults: t('ui.noResults'),
+      'find-previous': t('ui.previous'), 'find-next': t('ui.next'), 'find-close': t('ui.close'),
       enlarge: t('ui.enlarge'), 'zoom-in': t('ui.zoomIn'), 'zoom-out': t('ui.zoomOut'), 'zoom-fit': t('ui.zoomFit'), 'zoom-close': t('ui.close'),
     },
   });
@@ -88,6 +92,13 @@ async function sendTree(): Promise<FileItem[]> {
   const files = folder ? await listFiles(folder) : [];
   if (folder === settings.folder) post({ type: 'tree', files, customFolder: false, nav: settings.nav });
   return files;
+}
+
+async function search(query: string): Promise<void> {
+  const request = ++searchRequest;
+  const files = settings.folder ? flatten(await listFiles(settings.folder)) : [];
+  const result = await searchFiles(files, query, path => readFile(path, 'utf8'), () => request !== searchRequest);
+  if (result) post({ type: 'results', query, ...result });
 }
 
 async function sendFile(): Promise<void> {
@@ -232,7 +243,11 @@ function buildMenu(): void {
       { type: 'separator' },
       { label: t('exit'), role: 'quit' },
     ] },
-    { label: t('edit'), submenu: [{ label: t('copy'), role: 'copy' }, { label: t('selectAll'), role: 'selectAll' }] },
+    { label: t('edit'), submenu: [{ label: t('copy'), role: 'copy' }, { label: t('selectAll'), role: 'selectAll' },
+      { type: 'separator' },
+      { label: t('ui.find'), accelerator: 'CmdOrCtrl+F', click: () => post({ type: 'find' }) },
+      { label: t('ui.searchFiles'), accelerator: 'CmdOrCtrl+Shift+F', click: () => post({ type: 'searchFiles' }) },
+    ] },
     { label: t('view'), submenu: [
       { label: t('theme'), submenu: [
         choice(t('system'), settings.theme === 'auto', setTheme('auto')),
@@ -283,6 +298,7 @@ ipcMain.on('message', (event, message) => {
       void sendFile().then(sendTree);
       break;
     case 'open': void openFile(message.uri); break;
+    case 'search': void search(message.query); break;
     case 'drop': void openPath(message.path); break;
     case 'link': void followLink(message.href); break;
     case 'nav': settings.nav = message.state; saveSettings(settings); break;

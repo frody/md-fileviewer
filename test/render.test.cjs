@@ -21,6 +21,21 @@ assert.ok(!r('[x](javascript:alert(1))').html.includes('href'));
 assert.match(r('```"><b>\nx\n```').html, /data-lang="&quot;&gt;&lt;b&gt;"/);
 assert.equal(r('---\n\ntext\n').headings.length, 0);
 
+// search
+const { findHits, searchFiles } = require('../.test-data/search.cjs');
+const { toPattern } = require('../.test-data/query.cjs');
+const hits = (s, q) => findHits(s, toPattern(q)).map(h => [h.line, h.nth, h.match]);
+assert.deepEqual(hits('a **단어**는 b\n', '단어는'), [[0, 0, '단어는']], 'across emphasis');
+assert.deepEqual(hits('x [Foo](foo.md) foo\nFOO\n', 'foo'), [[0, 0, 'Foo'], [0, 1, 'foo'], [0, 2, 'FOO']], 'link targets left out');
+assert.deepEqual(hits('one\ntwo\n', 'one  two'), [[0, 0, 'one two']], 'across a line break');
+assert.deepEqual(hits('---\nt: q\n---\n\n| a |\n|---|\n| q |\n\n```\nq\n```\n', 'q'), [[6, 0, 'q'], [8, 0, 'q']]);
+assert.deepEqual(hits('a.c abc C++ (x) a-b\n', 'a.c'), [[0, 0, 'a.c']], 'plain text, not a pattern');
+assert.equal(hits('C++ (x) a-b $1 [z] a/b\n', '(x) a-b $1 [z] a/b').length, 1);
+assert.equal(toPattern('  '), undefined);
+searchFiles(['a', 'b', 'c'], 'x', async u => { if (u === 'b') throw new Error(); return 'x '.repeat(600); }, () => false).then(found => {
+  assert.deepEqual([found.more, found.files.map(f => f.hits.length)], [true, [600, 400]]);
+}).catch(e => { console.error(e); process.exit(1); });
+
 // translations
 const base = require('../package.nls.json');
 const props = pkg.contributes.configuration.properties;

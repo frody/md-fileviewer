@@ -10,6 +10,8 @@ export function isInside(folder: string, path: string): boolean {
   return !!rel && !rel.startsWith('..') && !isAbsolute(rel);
 }
 
+export const flatten = (items: FileItem[]): string[] => items.flatMap(i => (i.children ? flatten(i.children) : [i.uri]));
+
 export async function listFiles(folder: string): Promise<FileItem[]> {
   const entries = await readdir(folder, { withFileTypes: true }).catch(() => []);
   const items = await Promise.all(entries.map(async (entry): Promise<FileItem | undefined> => {

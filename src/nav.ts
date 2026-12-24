@@ -1,6 +1,10 @@
+import { toPattern } from './query';
+import type { FileHits, Hit } from './search';
+
 // side panel
 export interface FileItem { name: string; uri: string; children?: FileItem[] }
 export interface HeadingItem { text: string; slug: string; children: HeadingItem[] }
+export interface FoundHit extends Hit { uri: string; query: string }
 export interface NavState { open: boolean; width: number; split?: number }
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -16,15 +20,26 @@ export class Nav {
   private readonly actions = new WeakMap<Element, () => void>();
   private openTimer = 0;
   private pinnedUntil = 0;
+  private readonly searchInput = $('search').querySelector('input')!;
+  private readonly searchCount = $('search').querySelector('output')!;
+  private readonly closed = new Set<string>();
+  private results?: { query: string; files: FileHits[] };
+  private selected = '';
+  private noResults = '';
+  private searchTimer = 0;
   private links: { slug: string; button: HTMLElement }[] = [];
 
   constructor(
     readonly expanded: Set<string>,
+    query: string,
     private readonly post: (message: unknown) => void,
     private readonly goTo: (slug: string) => void,
     private readonly keepPlace: (change: () => void) => void,
     private readonly save: () => void,
+    private readonly openHit: (hit?: FoundHit) => void,
   ) {
+    this.searchInput.value = query;
+    this.setUpSearch();
     $('toggle').addEventListener('click', () => this.setOpen(!this.isOpen, true));
     $('nav').addEventListener('click', e => {
       const command = (e.target as Element).closest<HTMLElement>('[data-command]')?.dataset.command;
@@ -32,6 +47,10 @@ export class Nav {
     });
     for (const id of ['files', 'outline']) $(id).addEventListener('keydown', e => this.onKey(e, $(id)));
     this.setUpDividers();
+  }
+
+  get query(): string {
+    return this.searchInput.value.trim();
   }
 
   get isOpen(): boolean {
@@ -45,6 +64,10 @@ export class Nav {
     name('toggle', labels.toggleTree);
     name('choose', labels.chooseFolder);
     name('workspace', labels.useWorkspace);
+    this.searchInput.placeholder = labels.searchFiles;
+    this.searchInput.title = `${labels.searchFiles} (Ctrl+Shift+F)`;
+    this.searchInput.setAttribute('aria-label', labels.searchFiles);
+    this.noResults = labels.noResults;
     this.emptyLabel = labels.noFiles;
   }
 
@@ -58,12 +81,14 @@ export class Nav {
       this.setOpen(state.open && !narrow.matches, false);
     }
     this.drawFiles();
+    this.search();
   }
 
   setCurrent(uri: string, headings: HeadingItem[]): void {
     const changed = uri !== this.current;
     this.current = uri;
-    if (changed) this.drawFiles();
+    if (!this.results) { if (changed) this.drawFiles(); }
+    else if (!changed) this.search();
     this.links = [];
     const list = document.createDocumentFragment();
     const add = (items: HeadingItem[], depth: number) => items.forEach(h => {
@@ -139,7 +164,120 @@ export class Nav {
     if (row) show(row, box);
   }
 
+  focusSearch(): void {
+    if (!this.isOpen) this.setOpen(true, false);
+    if (document.activeElement === this.searchInput) return;
+    this.searchInput.focus();
+    this.searchInput.select();
+  }
+
+  setResults(query: string, files: FileHits[], more: boolean): void {
+    if (query !== this.query) return; // stale
+    if (query !== this.results?.query) this.closed.clear();
+    this.results = { query, files };
+    this.searchCount.textContent = `${files.reduce((n, f) => n + f.hits.length, 0)}${more ? '+' : ''}`;
+    this.drawResults();
+  }
+
+  private setUpSearch(): void {
+    this.searchInput.addEventListener('input', () => {
+      clearTimeout(this.searchTimer);
+      this.save();
+      if (this.query) {
+        this.searchTimer = window.setTimeout(() => this.search(), 200);
+        return;
+      }
+      this.results = undefined;
+      this.selected = this.searchCount.textContent = '';
+      this.drawFiles();
+      this.openHit();
+    });
+    this.searchInput.addEventListener('keydown', e => {
+      if (e.isComposing) return;
+      if (e.key === 'Escape' && this.searchInput.value) {
+        this.searchInput.value = '';
+        this.searchInput.dispatchEvent(new Event('input'));
+      } else if (e.key === 'Enter' || e.key === 'ArrowDown') {
+        const first = this.results?.query === this.query ? $('files').querySelector<HTMLElement>('button') : $('files').querySelector<HTMLElement>('button, summary');
+        first?.focus({ preventScroll: true });
+        if (first && this.results) this.actions.get(first)?.();
+      } else return;
+      e.preventDefault();
+    });
+  }
+
+  private search(): void {
+    if (this.query) this.post({ type: 'search', query: this.query });
+  }
+
+  private drawResults(): void {
+    const { query, files } = this.results!;
+    const pattern = toPattern(query);
+    const hits = new Map(files.map(f => [f.uri, f.hits]));
+    const list = document.createDocumentFragment();
+    const label = (el: HTMLElement, item: FileItem, path: string, count: number) => {
+      const note = document.createElement('small');
+      note.textContent = path;
+      el.replaceChildren(item.name, ' ', note);
+      el.title = path ? `${path}/${item.name}` : item.name;
+      if (count) el.dataset.count = String(count);
+    };
+    const visit = (items: FileItem[], path: string): void => items.forEach(item => {
+      if (item.children) return visit(item.children, path ? `${path}/${item.name}` : item.name);
+      const found = hits.get(item.uri);
+      if (!found) {
+        // the name alone matches
+        if (!pattern || item.name.search(pattern) === -1) return;
+        const button = this.row(item.name, item.uri, 0, () => {
+          this.select(item.uri);
+          this.post({ type: 'open', uri: item.uri });
+        });
+        label(button, item, path, 0);
+        list.append(button);
+        return;
+      }
+      const group = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.dataset.key = item.uri;
+      summary.style.setProperty('--depth', '0');
+      label(summary, item, path, found.length);
+      group.open = !this.closed.has(item.uri);
+      group.addEventListener('toggle', () => this.closed[group.open ? 'delete' : 'add'](item.uri));
+      group.append(summary, ...found.map((hit, i) => {
+        const key = `${item.uri}#${i}`;
+        const button = this.row('', key, 0, () => {
+          this.select(key);
+          this.openHit({ ...hit, uri: item.uri, query });
+        });
+        const mark = document.createElement('mark');
+        mark.textContent = hit.match;
+        button.append(hit.before, mark, hit.after);
+        button.title = button.textContent!;
+        button.classList.add('hit');
+        return button;
+      }));
+      list.append(group);
+    });
+    visit(this.files, '');
+
+    const box = $('files');
+    const top = box.scrollTop;
+    this.keepFocus(box, () => {
+      box.replaceChildren(list);
+      box.classList.toggle('empty', !box.childElementCount);
+      if (!box.childElementCount) box.textContent = this.noResults;
+      box.scrollTop = top;
+      this.select(this.selected);
+    });
+  }
+
+  private select(key: string): void {
+    this.selected = key;
+    $('files').querySelectorAll<HTMLElement>('button').forEach(b => b.classList.toggle('current', b.dataset.key === key));
+  }
+
   private drawFiles(): void {
+    if (this.results) return this.drawResults();
     const reveal = (items: FileItem[]): boolean => items.some(i => {
       if (!i.children) return i.uri === this.current;
       if (!reveal(i.children)) return false;
